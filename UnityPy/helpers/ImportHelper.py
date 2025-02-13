@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import io
 import os
 from typing import Union, List, Optional, Tuple
 from .CompressionHelper import BROTLI_MAGIC, GZIP_MAGIC
@@ -7,6 +8,7 @@ from ..enums import FileType
 from ..streams import EndianBinaryReader
 from .. import files
 
+type FileSourceType = Union[str, bytes, bytearray, io.IOBase]
 
 def file_name_without_extension(file_name: str) -> str:
     return os.path.join(
