@@ -1,29 +1,42 @@
 name: Test
+
 on:
   push:
-    branches: [ "master" ]
+    branches: ["master"]
   pull_request:
-    branches: [ "master" ]
+    branches: ["master"]
 
 jobs:
-  build_wheels:
-    name: Build wheels on ${{ matrix.os }}
+  lint_and_test:
+    name: Test on ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-13]
+        os: [ubuntu-24.04, windows-latest, macos-latest]
 
     steps:
-      - uses: actions/checkout@v4
-      
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
         with:
-          python-version: '3.9'
+          submodules: recursive
+          lfs: true
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.9"
+          cache: "pip"
 
       - name: Install
         run: pip install .[tests]
+
+      - uses: astral-sh/ruff-action@v4.1.0
+
+      - name: Check code (ruff check)
+        run: ruff check
+
+      - name: Check code style (ruff format)
+        run: ruff format --check
 
       - name: Run tests
         run: python -m pytest -vs ./tests
